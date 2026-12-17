@@ -84,4 +84,49 @@ class PromotionServiceTest {
 
         assertFalse(savedPromotion.isActive());
     }
+
+    @Test
+    void shouldIncludeStartAndEndDatesInPromotion() {
+        Biller biller = billerRepository.save(
+                new Biller("Test Biller", "ELECTRICITY"));
+
+        promotionService.createPromotion(
+                biller.getId(),
+                LocalDate.of(2026, 12, 1),
+                LocalDate.of(2026, 12, 31));
+
+        assertTrue(promotionService.hasActivePromotion(
+                biller.getId(), LocalDate.of(2026, 12, 1)));
+
+        assertTrue(promotionService.hasActivePromotion(
+                biller.getId(), LocalDate.of(2026, 12, 31)));
+    }
+
+    @Test
+    void shouldRejectInvalidPromotionDates() {
+        Biller biller = billerRepository.save(
+                new Biller("Test Biller", "WATER"));
+
+        assertThrows(IllegalArgumentException.class, () ->
+                promotionService.createPromotion(
+                        biller.getId(),
+                        LocalDate.of(2026, 12, 31),
+                        LocalDate.of(2026, 12, 1)));
+    }
+
+    @Test
+    void shouldRejectPromotionForNonExistingBiller() {
+        assertThrows(IllegalArgumentException.class, () ->
+                promotionService.createPromotion(
+                        -1L,
+                        LocalDate.of(2026, 12, 1),
+                        LocalDate.of(2026, 12, 31)));
+    }
+
+    @Test
+    void shouldRejectNullPromotionDate() {
+        assertThrows(IllegalArgumentException.class, () ->
+                promotionService.hasActivePromotion(1L, null));
+    }
+
 }
