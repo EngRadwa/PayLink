@@ -1,0 +1,12 @@
+package com.paylink.reconciliation;
+
+public enum DiscrepancyType {
+
+    STATUS_MISMATCH,
+    AMOUNT_MISMATCH,
+    BILLER_MISMATCH,
+    MISSING_IN_PAYLINK,
+    MISSING_IN_SETTLEMENT,
+    DUPLICATE_SETTLEMENT_REFERENCE,
+    DUPLICATE_PAYLINK_REFERENCE
+}
